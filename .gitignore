@@ -1,0 +1,26 @@
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# Compilación
+**/bin/
+**/obj/
+
+# Archivos temporales
+*.user
+*.suo
+*.cache
+*.log
+
+# Configuración local y secretos
+appsettings.Local.json
+appsettings.Development.json
+secrets.json
+
+# Variables de entorno
+.env
+.env.*
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
