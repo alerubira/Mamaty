@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 function App() {
   const [usuarioCorreo, setUsuarioCorreo] = useState('')
@@ -7,8 +7,33 @@ function App() {
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState(false)
   const [cargando, setCargando] = useState(false)
+  const [verificandoSesion, setVerificandoSesion] = useState(true)
   const [usuarioAutenticado, setUsuarioAutenticado] = useState(null)
 
+  // Recuperar la sesión al cargar la aplicación
+  useEffect(() => {
+    async function verificarSesion() {
+      try {
+        const respuesta = await fetch('/api/auth/me', {
+          credentials: 'include',
+        })
+
+        if (respuesta.ok) {
+          const datos = await respuesta.json()
+          setUsuarioAutenticado(datos)
+        }
+      } catch {
+        setMensaje('No se pudo conectar con el servidor.')
+        setError(true)
+      } finally {
+        setVerificandoSesion(false)
+      }
+    }
+
+    verificarSesion()
+  }, [])
+
+  // Iniciar sesión
   async function iniciarSesion(event) {
     event.preventDefault()
 
@@ -17,7 +42,6 @@ function App() {
     setCargando(true)
 
     try {
-      // 1. Obtener el token CSRF
       const respuestaCsrf = await fetch('/api/auth/csrf', {
         credentials: 'include',
       })
@@ -28,7 +52,6 @@ function App() {
 
       const datosCsrf = await respuestaCsrf.json()
 
-      // 2. Enviar las credenciales
       const respuestaLogin = await fetch('/api/auth/login', {
         method: 'POST',
         credentials: 'include',
@@ -48,19 +71,18 @@ function App() {
         throw new Error(datosLogin.mensaje || 'No se pudo iniciar sesión.')
       }
 
-      // 3. Comprobar que la sesión quedó establecida
       const respuestaUsuario = await fetch('/api/auth/me', {
         credentials: 'include',
       })
 
       if (!respuestaUsuario.ok) {
-        throw new Error('El inicio de sesión no pudo verificarse.')
+        throw new Error('No se pudo verificar la sesión.')
       }
 
       const datosUsuario = await respuestaUsuario.json()
 
       setUsuarioAutenticado(datosUsuario)
-      setMensaje('Inicio de sesión correcto.')
+      setMensaje('')
       setContraseña('')
     } catch (err) {
       setError(true)
@@ -70,6 +92,61 @@ function App() {
     }
   }
 
+  // Cerrar sesión
+  async function cerrarSesion() {
+    setMensaje('')
+    setError(false)
+    setCargando(true)
+
+    try {
+      const respuestaCsrf = await fetch('/api/auth/csrf', {
+        credentials: 'include',
+      })
+
+      if (!respuestaCsrf.ok) {
+        throw new Error('No se pudo obtener el token de seguridad.')
+      }
+
+      const datosCsrf = await respuestaCsrf.json()
+
+      const respuestaLogout = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'X-CSRF-TOKEN': datosCsrf.token,
+        },
+      })
+
+      if (!respuestaLogout.ok) {
+        throw new Error('No se pudo cerrar la sesión.')
+      }
+
+      setUsuarioAutenticado(null)
+      setUsuarioCorreo('')
+      setContraseña('')
+    } catch (err) {
+      setError(true)
+      setMensaje(err.message || 'Ocurrió un error inesperado.')
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Pantalla de verificación inicial
+  if (verificandoSesion) {
+    return (
+      <div className="container d-flex justify-content-center align-items-center min-vh-100">
+        <div className="text-center">
+          <div className="spinner-border text-success" role="status">
+            <span className="visually-hidden">Verificando sesión...</span>
+          </div>
+          <p className="mt-3">Verificando sesión...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Página del administrador
   if (usuarioAutenticado) {
     return (
       <div className="container d-flex justify-content-center align-items-center min-vh-100">
@@ -80,12 +157,28 @@ function App() {
 
             <p>Bienvenido, {usuarioAutenticado.usuario}.</p>
             <p className="text-muted">{usuarioAutenticado.correo}</p>
+
+            <button
+              type="button"
+              className="btn btn-outline-danger w-100"
+              onClick={cerrarSesion}
+              disabled={cargando}
+            >
+              {cargando ? 'Procesando...' : 'Cerrar sesión'}
+            </button>
+
+            {mensaje && (
+              <div className={`alert mt-3 ${error ? 'alert-danger' : 'alert-success'}`}>
+                {mensaje}
+              </div>
+            )}
           </div>
         </div>
       </div>
     )
   }
 
+  // Formulario de login
   return (
     <div className="container d-flex justify-content-center align-items-center min-vh-100">
       <div className="card shadow-sm" style={{ width: '100%', maxWidth: '400px' }}>
