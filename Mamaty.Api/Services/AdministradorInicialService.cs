@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Mamaty.Api.Constants;
 using Mamaty.Api.Data;
+using Mamaty.Api.Results;
 using Mamaty.Api.Services.Interfaces;
 using System.Data;
 
@@ -26,7 +27,7 @@ public class AdministradorInicialService : IAdministradorInicialService
         _context = context;
     }
 
-    public async Task<IdentityResult> CrearAdministradorInicialAsync(
+    public async Task<ResultadoOperacion<bool>> CrearAdministradorInicialAsync(
         string nombreUsuario,
         string correo,
         string contraseña)
@@ -35,7 +36,8 @@ public class AdministradorInicialService : IAdministradorInicialService
             string.IsNullOrWhiteSpace(correo) ||
             string.IsNullOrWhiteSpace(contraseña))
         {
-            return Error("Todos los campos son obligatorios.");
+            return ResultadoOperacion<bool>.Fallido(
+                "Todos los campos son obligatorios.");
         }
 
         // Abrir conexión y adquirir bloqueo exclusivo en MySQL.
@@ -57,7 +59,10 @@ public class AdministradorInicialService : IAdministradorInicialService
             var resultadoBloqueo = await comando.ExecuteScalarAsync();
 
             if (Convert.ToInt32(resultadoBloqueo) != 1)
-                return Error("No se pudo obtener el bloqueo para crear el administrador.");
+            {
+                return ResultadoOperacion<bool>.Fallido(
+                    "No se pudo obtener el bloqueo para crear el administrador.");
+            }
 
             try
             {
@@ -72,7 +77,10 @@ public class AdministradorInicialService : IAdministradorInicialService
                         .GetUsersInRoleAsync(Roles.Administrador);
 
                     if (administradores.Count > 0)
-                        return Error("Ya existe un administrador.");
+                    {
+                        return ResultadoOperacion<bool>.Fallido(
+                            "Ya existe un administrador.");
+                    }
                 }
 
                 // Comprobar nombre de usuario.
@@ -80,14 +88,20 @@ public class AdministradorInicialService : IAdministradorInicialService
                     .FindByNameAsync(nombreUsuario);
 
                 if (usuarioExistente != null)
-                    return Error("El nombre de usuario ya está registrado.");
+                {
+                    return ResultadoOperacion<bool>.Fallido(
+                        "El nombre de usuario ya está registrado.");
+                }
 
                 // Comprobar correo.
                 var correoExistente = await _userManager
                     .FindByEmailAsync(correo);
 
                 if (correoExistente != null)
-                    return Error("El correo electrónico ya está registrado.");
+                {
+                    return ResultadoOperacion<bool>.Fallido(
+                        "El correo electrónico ya está registrado.");
+                }
 
                 // Crear rol.
                 if (!await _roleManager.RoleExistsAsync(Roles.Administrador))
@@ -96,7 +110,11 @@ public class AdministradorInicialService : IAdministradorInicialService
                         new IdentityRole(Roles.Administrador));
 
                     if (!resultadoRol.Succeeded)
-                        return resultadoRol;
+                    {
+                        return ResultadoOperacion<bool>.Fallido(
+                            "No se pudo crear el rol de administrador.",
+                            resultadoRol.Errors.Select(e => e.Description));
+                    }
                 }
 
                 // Crear usuario.
@@ -111,18 +129,28 @@ public class AdministradorInicialService : IAdministradorInicialService
                     .CreateAsync(usuario, contraseña);
 
                 if (!resultadoUsuario.Succeeded)
-                    return resultadoUsuario;
+                {
+                    return ResultadoOperacion<bool>.Fallido(
+                        "No se pudo crear el administrador.",
+                        resultadoUsuario.Errors.Select(e => e.Description));
+                }
 
                 // Asignar rol.
                 var resultadoAsignacion = await _userManager
                     .AddToRoleAsync(usuario, Roles.Administrador);
 
                 if (!resultadoAsignacion.Succeeded)
-                    return resultadoAsignacion;
+                {
+                    return ResultadoOperacion<bool>.Fallido(
+                        "No se pudo asignar el rol de administrador.",
+                        resultadoAsignacion.Errors.Select(e => e.Description));
+                }
 
                 await transaccion.CommitAsync();
 
-                return IdentityResult.Success;
+                return ResultadoOperacion<bool>.Correcto(
+                    true,
+                    "Administrador creado correctamente.");
             }
             finally
             {
@@ -143,13 +171,5 @@ public class AdministradorInicialService : IAdministradorInicialService
         {
             await _context.Database.CloseConnectionAsync();
         }
-    }
-
-    private static IdentityResult Error(string mensaje)
-    {
-        return IdentityResult.Failed(new IdentityError
-        {
-            Description = mensaje
-        });
     }
 }

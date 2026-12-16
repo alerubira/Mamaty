@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Mamaty.Api.Models.Entities;
 
 namespace Mamaty.Api.Data;
 
@@ -10,4 +11,5 @@ public class MamatyDbContext : IdentityDbContext
         : base(options)
     {
     }
+    public DbSet<Categoria> Categorias { get; set; }
 }

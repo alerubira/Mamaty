@@ -1,9 +1,11 @@
-using Microsoft.AspNetCore.Identity;
+
+using Mamaty.Api.Results;
+
 namespace Mamaty.Api.Services.Interfaces;
 
 public interface IAdministradorInicialService
 {
-    Task<IdentityResult> CrearAdministradorInicialAsync(
+    Task<ResultadoOperacion<bool>> CrearAdministradorInicialAsync(
         string nombreUsuario,
         string correo,
         string contraseña);

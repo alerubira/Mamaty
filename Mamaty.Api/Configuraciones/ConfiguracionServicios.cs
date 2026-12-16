@@ -2,8 +2,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Mamaty.Api.Data;
-using Mamaty.Api.Services;
-using Mamaty.Api.Services.Interfaces;
 
 namespace Mamaty.Api.Configuraciones;
 
@@ -31,7 +29,6 @@ public static class ConfiguracionServicios
         });
 
         // CORS
-            // CORS
         var origenFrontend = configuracion["Frontend:Origen"];
 
         if (string.IsNullOrWhiteSpace(origenFrontend))
@@ -74,7 +71,8 @@ public static class ConfiguracionServicios
             options.Password.RequireNonAlphanumeric = true;
 
             options.Lockout.MaxFailedAccessAttempts = 5;
-            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            options.Lockout.DefaultLockoutTimeSpan =
+                TimeSpan.FromMinutes(5);
             options.Lockout.AllowedForNewUsers = true;
         })
         .AddEntityFrameworkStores<MamatyDbContext>()
@@ -89,22 +87,26 @@ public static class ConfiguracionServicios
 
             options.Events.OnRedirectToLogin = context =>
             {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.StatusCode =
+                    StatusCodes.Status401Unauthorized;
+
                 return Task.CompletedTask;
             };
 
             options.Events.OnRedirectToAccessDenied = context =>
             {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.StatusCode =
+                    StatusCodes.Status403Forbidden;
+
                 return Task.CompletedTask;
             };
         });
 
-        // Servicios de la aplicación
-        services.AddScoped<
-            IAdministradorInicialService,
-            AdministradorInicialService>();
+        // Repositorios y servicios
+        services.AgregarRepositorios();
+        services.AgregarServiciosAplicacion();
 
+        // Autorización
         services.AddAuthorization();
 
         return services;

@@ -1,28 +1,26 @@
 
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Mamaty.Api.Constants;
+using Mamaty.Api.Controllers;
 using Mamaty.Api.DTOs.Auth;
-using Microsoft.AspNetCore.Antiforgery;
+using Mamaty.Api.Services.Interfaces;
 
 namespace Mamaty.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController : ControllerBase
+public class AuthController : BaseController
 {
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly IAuthService _authService;
     private readonly IAntiforgery _antiforgery;
 
     public AuthController(
-        UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager,
+        IAuthService authService,
         IAntiforgery antiforgery)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
+        _authService = authService;
         _antiforgery = antiforgery;
     }
 
@@ -32,79 +30,18 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login(
         [FromBody] LoginRequestDto dto)
     {
-        // Buscar por correo o nombre de usuario.
-        var usuario = await _userManager.FindByEmailAsync(
-            dto.UsuarioCorreo);
+        var resultado = await _authService.IniciarSesionAsync(dto);
 
-        usuario ??= await _userManager.FindByNameAsync(
-            dto.UsuarioCorreo);
-
-        if (usuario == null)
-        {
-            return Unauthorized(new
-            {
-                mensaje = "Usuario o contraseña incorrectos."
-            });
-        }
-
-        // Validar contraseña y aplicar bloqueo por intentos fallidos.
-        var resultado = await _signInManager.CheckPasswordSignInAsync(
-            usuario,
-            dto.Contraseña,
-            lockoutOnFailure: true);
-
-        if (!resultado.Succeeded)
-        {
-            return Unauthorized(new
-            {
-                mensaje = "Usuario o contraseña incorrectos."
-            });
-        }
-
-        // Comprobar que sea administrador.
-        var esAdministrador = await _userManager.IsInRoleAsync(
-            usuario,
-            Roles.Administrador);
-
-        if (!esAdministrador)
-        {
-            return Unauthorized(new
-            {
-                mensaje = "Usuario o contraseña incorrectos."
-            });
-        }
-
-        // Crear la sesión mediante la cookie de Identity.
-        await _signInManager.SignInAsync(
-            usuario,
-            isPersistent: false);
-
-        return Ok(new
-        {
-            mensaje = "Inicio de sesión correcto."
-        });
+        return ProcesarResultado(resultado);
     }
 
     [Authorize(Roles = Roles.Administrador)]
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {
-        var usuario = await _userManager.GetUserAsync(User);
+        var resultado = await _authService.ObtenerSesionAsync(User);
 
-        if (usuario == null)
-        {
-            return Unauthorized(new
-            {
-                mensaje = "No existe una sesión activa."
-            });
-        }
-
-        return Ok(new
-        {
-            autenticado = true,
-            usuario = usuario.UserName,
-            correo = usuario.Email
-        });
+        return ProcesarResultado(resultado);
     }
 
     [Authorize(Roles = Roles.Administrador)]
@@ -112,14 +49,11 @@ public class AuthController : ControllerBase
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
-        await _signInManager.SignOutAsync();
+        var resultado = await _authService.CerrarSesionAsync();
 
-        return Ok(new
-        {
-            mensaje = "Sesión cerrada correctamente."
-        });
+        return ProcesarResultado(resultado);
     }
-    
+
     [AllowAnonymous]
     [HttpGet("csrf")]
     public IActionResult ObtenerTokenCsrf()
@@ -133,5 +67,4 @@ public class AuthController : ControllerBase
             token = tokens.RequestToken
         });
     }
-
 }

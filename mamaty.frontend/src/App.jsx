@@ -7,6 +7,7 @@ import Administrador from './pages/admin/Administrador'
 
 function App() {
   const [pagina, setPagina] = useState('inicio')
+  const [seccionAdmin, setSeccionAdmin] = useState('inicio')
   const [usuarioAutenticado, setUsuarioAutenticado] = useState(null)
   const [verificandoSesion, setVerificandoSesion] = useState(true)
   const [cargando, setCargando] = useState(false)
@@ -39,7 +40,13 @@ function App() {
   function iniciarSesion(datosUsuario) {
     setUsuarioAutenticado(datosUsuario)
     setPagina('admin')
+    setSeccionAdmin('inicio')
     setMensaje('')
+  }
+
+  // Cambiar sección del administrador
+  function cambiarSeccionAdmin(seccion) {
+    setSeccionAdmin(seccion)
   }
 
   // Cerrar sesión
@@ -72,6 +79,7 @@ function App() {
 
       setUsuarioAutenticado(null)
       setPagina('inicio')
+      setSeccionAdmin('inicio')
     } catch (error) {
       setMensaje(error.message || 'Ocurrió un error inesperado.')
     } finally {
@@ -118,7 +126,10 @@ function App() {
           <Administrador
             usuario={usuarioAutenticado}
             onCerrarSesion={cerrarSesion}
+            seccion={seccionAdmin}
+            onCambiarSeccion={cambiarSeccionAdmin}
           />
+
           {cargando && (
             <p className="text-center">Cerrando sesión...</p>
           )}

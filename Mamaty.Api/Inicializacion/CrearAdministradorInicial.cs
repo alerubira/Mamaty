@@ -45,20 +45,19 @@ public static class CrearAdministradorInicial
             correo,
             contraseña);
 
-        if (resultado.Succeeded)
-        {
-            Console.WriteLine("Administrador creado correctamente.");
-        }
-        else
-        {
-            Console.WriteLine("No se pudo crear el administrador:");
+        if (resultado.Exito)
+    {
+        Console.WriteLine(resultado.Mensaje);
+    }
+    else
+    {
+        Console.WriteLine(resultado.Mensaje);
 
-            foreach (var error in resultado.Errors)
-            {
-                Console.WriteLine($"- {error.Description}");
-            }
+        foreach (var error in resultado.Errores)
+        {
+            Console.WriteLine($"- {error}");
         }
-
+    }
         return true;
     }
 
