@@ -63,7 +63,7 @@ function FormularioCategoria({
             </label>
           </div>
 
-          <div className="d-flex gap-2">
+          <div className="d-grid d-sm-flex gap-2">
             <button
               type="submit"
               className="btn btn-success"

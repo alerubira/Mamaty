@@ -87,7 +87,7 @@ function Categorias() {
         descripcion: formulario.descripcion.trim() || null,
       }
 
-        const resultado = categoriaEditando
+      const resultado = categoriaEditando
         ? await categoriaService.actualizar(categoriaEditando, datos)
         : await categoriaService.crear(datos)
 
@@ -118,7 +118,7 @@ function Categorias() {
       const resultado = await categoriaService.actualizar(
         categoria.id,
         datos
-        )
+      )
 
       setMensaje(resultado.mensaje)
       setTipoMensaje('success')
@@ -159,7 +159,8 @@ function Categorias() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      {/* Encabezado */}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
           <h3 className="mb-1">Categorías</h3>
           <p className="text-muted mb-0">
@@ -169,7 +170,7 @@ function Categorias() {
 
         <button
           type="button"
-          className="btn btn-outline-secondary"
+          className="btn btn-outline-secondary align-self-start align-self-sm-auto"
           onClick={cargarCategorias}
           disabled={cargando}
         >
@@ -177,14 +178,16 @@ function Categorias() {
         </button>
       </div>
 
+      {/* Mensajes */}
       {mensaje && (
         <div className={`alert alert-${tipoMensaje}`} role="alert">
           {mensaje}
         </div>
       )}
 
-      <div className="row g-4">
-        <div className="col-lg-4">
+      {/* Formulario y listado */}
+      <div className="row g-3 g-lg-4">
+        <div className="col-12 col-lg-4">
           <FormularioCategoria
             formulario={formulario}
             categoriaEditando={categoriaEditando}
@@ -195,7 +198,7 @@ function Categorias() {
           />
         </div>
 
-        <div className="col-lg-8">
+        <div className="col-12 col-lg-8">
           <TablaCategorias
             categorias={categorias}
             cargando={cargando}

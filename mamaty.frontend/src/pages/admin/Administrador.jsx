@@ -8,67 +8,64 @@ function Administrador({
   seccion,
   onCambiarSeccion,
 }) {
+  const opcionesInicio = [
+    {
+      id: 'categorias',
+      nombre: 'Categorías',
+      descripcion: 'Administrar las categorías de productos.',
+    },
+    {
+      id: 'productos',
+      nombre: 'Productos',
+      descripcion: 'Administrar los productos del catálogo.',
+    },
+    {
+      id: 'auspiciantes',
+      nombre: 'Auspiciantes',
+      descripcion: 'Administrar los auspiciantes.',
+    },
+    {
+      id: 'configuracion',
+      nombre: 'Configuración',
+      descripcion: 'Configurar los datos generales del comercio.',
+    },
+  ]
+
   function renderizarContenido() {
     switch (seccion) {
       case 'inicio':
         return (
           <div>
-            <h3 className="mb-3">Inicio</h3>
-            <p className="text-muted">
+            <h3 className="mb-2">Inicio</h3>
+
+            <p className="text-muted mb-4">
               Bienvenido al panel de administración de Mamaty.
             </p>
 
-            <div className="row g-3 mt-2">
-              <div className="col-md-6 col-lg-4">
-                <div className="card shadow-sm">
-                  <div className="card-body">
-                    <h5 className="card-title">Categorías</h5>
-                    <p className="card-text text-muted">
-                      Administrar las categorías de productos.
-                    </p>
-                    <button
-                      className="btn btn-outline-success btn-sm"
-                      onClick={() => onCambiarSeccion('categorias')}
-                    >
-                      Administrar
-                    </button>
-                  </div>
-                </div>
-              </div>
+            <div className="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+              {opcionesInicio.map((opcion) => (
+                <div className="col" key={opcion.id}>
+                  <div className="card shadow-sm h-100">
+                    <div className="card-body d-flex flex-column">
+                      <h5 className="card-title">
+                        {opcion.nombre}
+                      </h5>
 
-              <div className="col-md-6 col-lg-4">
-                <div className="card shadow-sm">
-                  <div className="card-body">
-                    <h5 className="card-title">Productos</h5>
-                    <p className="card-text text-muted">
-                      Administrar los productos del catálogo.
-                    </p>
-                    <button
-                      className="btn btn-outline-success btn-sm"
-                      onClick={() => onCambiarSeccion('productos')}
-                    >
-                      Administrar
-                    </button>
-                  </div>
-                </div>
-              </div>
+                      <p className="card-text text-muted flex-grow-1">
+                        {opcion.descripcion}
+                      </p>
 
-              <div className="col-md-6 col-lg-4">
-                <div className="card shadow-sm">
-                  <div className="card-body">
-                    <h5 className="card-title">Auspiciantes</h5>
-                    <p className="card-text text-muted">
-                      Administrar los auspiciantes.
-                    </p>
-                    <button
-                      className="btn btn-outline-success btn-sm"
-                      onClick={() => onCambiarSeccion('auspiciantes')}
-                    >
-                      Administrar
-                    </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-success btn-sm align-self-start"
+                        onClick={() => onCambiarSeccion(opcion.id)}
+                      >
+                        Administrar
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
           </div>
         )
