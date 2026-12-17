@@ -1,4 +1,6 @@
 
+import { useConstantes } from '../../contexts/ConstantesContext'
+
 function FormularioCategoria({
   formulario,
   categoriaEditando,
@@ -7,6 +9,9 @@ function FormularioCategoria({
   onSubmit,
   onCancelar,
 }) {
+  const { constantes } = useConstantes()
+
+  const limites = constantes.categorias
   return (
     <div className="card shadow-sm">
       <div className="card-body">
@@ -16,9 +21,15 @@ function FormularioCategoria({
 
         <form onSubmit={onSubmit}>
           <div className="mb-3">
-            <label htmlFor="nombre" className="form-label">
-              Nombre
-            </label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label htmlFor="nombre" className="form-label mb-0">
+                Nombre
+              </label>
+
+              <small className="text-muted">
+                {formulario.nombre.length} / {limites.nombre}
+              </small>
+            </div>
 
             <input
               id="nombre"
@@ -27,15 +38,21 @@ function FormularioCategoria({
               className="form-control"
               value={formulario.nombre}
               onChange={onChange}
-              maxLength={100}
+              maxLength={limites.nombre}
               required
             />
           </div>
 
           <div className="mb-3">
-            <label htmlFor="descripcion" className="form-label">
-              Descripción
-            </label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label htmlFor="descripcion" className="form-label mb-0">
+                Descripción
+              </label>
+
+              <small className="text-muted">
+                {formulario.descripcion.length} / {limites.descripcion}
+              </small>
+            </div>
 
             <textarea
               id="descripcion"
@@ -44,7 +61,7 @@ function FormularioCategoria({
               rows="3"
               value={formulario.descripcion}
               onChange={onChange}
-              maxLength={500}
+              maxLength={limites.descripcion}
             />
           </div>
 

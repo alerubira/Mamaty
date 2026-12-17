@@ -1,15 +1,14 @@
 
 import { useState } from 'react'
 
-function Login({ onLoginSuccess, onVolver }) {
+function Login({ onLoginSuccess, onVolver , onError  }) {
   const [usuarioCorreo, setUsuarioCorreo] = useState('')
   const [contraseña, setContraseña] = useState('')
-  const [mensaje, setMensaje] = useState('')
   const [cargando, setCargando] = useState(false)
 
   async function iniciarSesion(event) {
     event.preventDefault()
-    setMensaje('')
+    onError('')
     setCargando(true)
 
     try {
@@ -59,7 +58,7 @@ function Login({ onLoginSuccess, onVolver }) {
       onLoginSuccess(datosUsuario)
 
     } catch (err) {
-      setMensaje(err.message || 'Ocurrió un error inesperado.')
+      onError(err.message || 'Ocurrió un error inesperado.')
     } finally {
       setCargando(false)
     }
@@ -102,11 +101,7 @@ function Login({ onLoginSuccess, onVolver }) {
               />
             </div>
 
-            {mensaje && (
-              <div className="alert alert-danger">
-                {mensaje}
-              </div>
-            )}
+            
 
             <button
               type="submit"

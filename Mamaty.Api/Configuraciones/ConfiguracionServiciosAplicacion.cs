@@ -15,6 +15,7 @@ public static class ConfiguracionServiciosAplicacion
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICategoriaService, CategoriaService>();
+        services.AddScoped<IConstantesService, ConstantesService>();
 
         return services;
     }
