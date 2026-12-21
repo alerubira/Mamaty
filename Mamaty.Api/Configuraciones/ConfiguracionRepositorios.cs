@@ -9,6 +9,7 @@ public static class ConfiguracionRepositorios
         this IServiceCollection services)
     {
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+        services.AddScoped<IFormaVentaRepository, FormaVentaRepository>();
 
         return services;
     }

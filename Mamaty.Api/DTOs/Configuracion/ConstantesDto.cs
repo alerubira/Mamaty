@@ -1,13 +1,5 @@
-
 namespace Mamaty.Api.DTOs.Configuracion;
 
-public class ConstantesDto
+public class ConstantesDto : Dictionary<string, Dictionary<string, int>>
 {
-    public CategoriaConstantesDto Categorias { get; set; } = new();
-}
-
-public class CategoriaConstantesDto
-{
-    public int Nombre { get; set; }
-    public int Descripcion { get; set; }
 }

@@ -12,4 +12,5 @@ public class MamatyDbContext : IdentityDbContext
     {
     }
     public DbSet<Categoria> Categorias { get; set; }
+    public DbSet<FormaVenta> FormasVenta { get; set; }
 }

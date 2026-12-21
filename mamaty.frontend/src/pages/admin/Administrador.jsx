@@ -1,6 +1,7 @@
 
 import AdminLayout from '../../layouts/AdminLayout'
 import Categorias from './Categorias'
+import FormasVenta from './FormasVenta'
 
 function Administrador({
   usuario,
@@ -13,6 +14,11 @@ function Administrador({
       id: 'categorias',
       nombre: 'Categorías',
       descripcion: 'Administrar las categorías de productos.',
+    },
+    {
+      id: 'formas-venta',
+      nombre: 'Formas de venta',
+      descripcion: 'Administrar las formas de venta.',
     },
     {
       id: 'productos',
@@ -69,6 +75,9 @@ function Administrador({
             </div>
           </div>
         )
+
+      case 'formas-venta':
+        return <FormasVenta />
 
       case 'categorias':
         return <Categorias />

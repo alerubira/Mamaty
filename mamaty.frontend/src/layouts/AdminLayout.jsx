@@ -9,6 +9,7 @@ function AdminLayout({
   const opcionesMenu = [
     { id: 'inicio', nombre: 'Inicio' },
     { id: 'categorias', nombre: 'Categorías' },
+    { id: 'formas-venta', nombre: 'Formas de venta' },
     { id: 'productos', nombre: 'Productos' },
     { id: 'auspiciantes', nombre: 'Auspiciantes' },
     { id: 'configuracion', nombre: 'Configuración' },

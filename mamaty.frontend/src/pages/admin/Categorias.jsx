@@ -178,12 +178,7 @@ function Categorias() {
         </button>
       </div>
 
-      {/* Mensajes */}
-      {mensaje && (
-        <div className={`alert alert-${tipoMensaje}`} role="alert">
-          {mensaje}
-        </div>
-      )}
+    
 
       {/* Formulario y listado */}
       <div className="row g-3 g-lg-4">
